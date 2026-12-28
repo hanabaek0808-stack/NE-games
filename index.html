@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HookYarn | Crochet Marketplace</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #ff5722;       /* Temu/Daraz vibrant orange */
+            --primary-dark: #e64a19;
+            --secondary: #ff9800;
+            --bg: #f5f5f5;
+            --card-bg: #ffffff;
+            --text: #212121;
+            --muted: #757575;
+            --green: #00a651;
+            --border: #e0e0e0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        body { background: var(--bg); color: var(--text); padding-bottom: 70px; }
+        button { cursor: pointer; font-family: inherit; }
+        img { max-width: 100%; display: block; }
+
+        /* ================= TOP UTILITY BAR ================= */
+        .top-bar {
+            background: #222;
+            color: #ddd;
+            font-size: 12px;
+            padding: 6px 4%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .top-bar span i { color: var(--secondary); margin-right: 4px; }
+
+        /* ================= MAIN HEADER ================= */
+        .main-header {
+            background: var(--primary);
+            padding: 14px 4%;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+        }
+        .logo {
+            color: white;
+            font-size: 24px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            letter-spacing: -0.5px;
+        }
+        .logo i { background: white; color: var(--primary); padding: 6px 9px; border-radius: 8px; font-size: 18px; }
+
+        .search-box {
+            flex: 1;
+            min-width: 240px;
+            display: flex;
+            background: white;
+            border-radius: 6px;
+            overflow: hidden;
+            height: 40px;
+        }
+        .search-box input {
+            flex: 1;
+            border: none;
+            padding: 0 14px;
+            font-size: 14px;
+            outline: none;
+        }
+        .search-box button {
+            background: #333;
+            color: white;
+            border: none;
+            padding: 0 18px;
+            font-size: 15px;
+        }
+
+        .header-actions { display: flex; align-items: center; gap: 12px; }
+        .upload-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.4);
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .upload-btn:hover { background: rgba(255,255,255,0.3); }
+
+        .cart-btn {
+            background: white;
+            color: var(--primary);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            position: relative;
+        }
+        .cart-badge {
+            background: var(--primary);
+            color: white;
+            font-size: 11px;
+            padding: 2px 6px;
+            border-radius: 20px;
+        }
+
+        /* ================= HERO + SIDEBAR ================= */
+        .hero-container {
+            max-width: 1400px;
+            margin: 16px auto;
+            padding: 0 4%;
+            display: grid;
+            grid-template-columns: 220px 1fr;
+            gap: 16px;
+        }
+        .sidebar {
+            background: white;
+            border-radius: 10px;
+            padding: 12px 0;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+            height: fit-content;
+        }
+        .sidebar h4 {
+            padding: 8px 16px;
+            font-size: 13px;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .side-cat {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 16px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #333;
+            cursor: pointer;
+            transition: 0.15s;
+            border-left: 3px solid transparent;
+        }
+        .side-cat i { width: 20px; color: var(--primary); text-align: center; }
+        .side-cat:hover, .side-cat.active {
+            background: #fff3ef;
+            color: var(--primary);
+            border-left-color: var(--primary);
+        }
+
+        .hero-banner {
+            background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 50%, #ffccbc 100%);
+            border-radius: 10px;
+            padding: 32px 36px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+            min-height: 210px;
+        }
+        .hero-text { max-width: 60%; z-index: 2; }
+        .hero-tag {
+            background: var(--primary);
+            color: white;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 4px;
+            display: inline-block;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+        .hero-text h2 { font-size: 28px; color: #3e2723; margin-bottom: 8px; line-height: 1.2; }
+        .hero-text p { color: #5d4037; font-size: 15px; margin-bottom: 16px; }
+        .hero-cta {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 22px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 14px;
+        }
+        .hero-cta:hover { background: var(--primary-dark); }
+        .hero-art {
+            font-size: 95px;
+            color: rgba(255, 87, 34, 0.22);
+            position: absolute;
+            right: 30px;
+            bottom: -10px;
+        }
+
+        /* ================= FLASH SALE BAR ================= */
+        .flash-sale {
+            max-width: 1400px;
+            margin: 20px auto 0;
+            padding: 0 4%;
+        }
+        .flash-inner {
+            background: white;
+            border-radius: 10px;
+            padding: 14px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+            border-left: 5px solid var(--primary);
+        }
+        .flash-title { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 800; color: var(--primary); }
+        .timer-box { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 14px; }
+        .timer-unit { background: #222; color: white; padding: 4px 8px; border-radius: 4px; min-width: 30px; text-align: center; }
+
+        /* ================= FILTER PILLS ================= */
+        .filter-bar {
+            max-width: 1400px;
+            margin: 18px auto 8px;
+            padding: 0 4%;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .filter-label { font-weight: 700; font-size: 14px; color: #444; margin-right: 4px; }
+        .pill {
+            background: white;
+            border: 1px solid var(--border);
+            padding: 7px 16px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #444;
+            transition: 0.15s;
+        }
+        .pill.active, .pill:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* ================= PRODUCT GRID ================= */
+        .section-head {
+            max-width: 1400px;
+            margin: 16px auto 10px;
+            padding: 0 4%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .section-head h3 { font-size: 18px; font-weight: 800; color: #222; }
+        .section-head span { font-size: 13px; color: var(--muted); }
+
+        .product-grid {
+            max-width: 1400px;
+            margin: 0 auto 40px;
+            padding: 0 4%;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 14px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            border: 1px solid #f0f0f0;
+        }
+        .product-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 22px rgba(0,0,0,0.1);
+        }
+
+        .badge-discount {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            background: #ffebee;
+            color: #d32f2f;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 3px 6px;
+            border-radius: 4px;
+            z-index: 2;
+        }
+        .badge-hot {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: var(--primary);
+            color: white;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 3px 6px;
+            border-radius: 4px;
+            z-index: 2;
+            text-transform: uppercase;
+        }
+
+        .card-img-wrap {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            background: #fafafa;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        .card-img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s;
+        }
+        .product-card:hover .card-img-wrap img { transform: scale(1.05); }
+
+        .card-body {
+            padding: 10px 12px 12px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+        .card-title {
+            font-size: 13.5px;
+            font-weight: 500;
+            color: #333;
+            line-height: 1.35;
+            height: 36px;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            margin-bottom: 6px;
+            cursor: pointer;
+        }
+        .card-title:hover { color: var(--primary); }
+
+        .price-row {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+            margin-bottom: 4px;
+        }
+        .price-now {
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--primary);
+        }
+        .price-old {
+            font-size: 12px;
+            color: #999;
+            text-decoration: line-through;
+        }
+
+        .rating-row {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11.5px;
+            color: #ffa000;
+            margin-bottom: 10px;
+        }
+        .rating-row span { color: var(--muted); margin-left: 3px; }
+
+        .card-buttons {
+            display: flex;
+            gap: 6px;
+            margin-top: auto;
+        }
+        .btn-cart {
+            flex: 1;
+            background: #fff3ef;
+            color: var(--primary);
+            border: 1px solid #ffccbc;
+            padding: 7px 6px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+        .btn-cart:hover { background: #ffe0d6; }
+
+        .btn-buy {
+            flex: 1;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 7px 6px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+        .btn-buy:hover { background: var(--primary-dark); }
+
+        .btn-more-link {
+            background: none;
+            border: none;
+            color: #1976d2;
+            font-size: 11.5px;
+            font-weight: 600;
+            text-align: left;
+            padding: 4px 0 0;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .btn-more-link:hover { text-decoration: underline; }
+
+        /* ================= MODAL (QUICK VIEW) ================= */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.55);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 16px;
+        }
+        .modal-overlay.open { display: flex; }
+        .modal-box {
+            background: white;
+            border-radius: 12px;
+            max-width: 720px;
+            width: 100%;
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            position: relative;
+            max-height: 90vh;
+        }
+        .modal-close {
+            position: absolute;
+            top: 10px;
+            right: 12px;
+            background: #eee;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-size: 16px;
+            z-index: 5;
+        }
+        .modal-img {
+            background: #fafafa;
+            aspect-ratio: 1/1;
+            overflow: hidden;
+        }
+        .modal-img img { width: 100%; height: 100%; object-fit: cover; }
+        .modal-info {
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+        .modal-info h2 { font-size: 18px; margin-bottom: 8px; }
+        .modal-price { font-size: 24px; font-weight: 800; color: var(--primary); margin-bottom: 10px; }
+        .modal-desc { font-size: 13.5px; color: #555; line-height: 1.5; margin-bottom: 16px; }
+        .modal-actions { display: flex; gap: 10px; margin-top: auto; }
+
+        /* ================= CART DRAWER ================= */
+        .drawer-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1100;
+            display: none;
+        }
+        .drawer-overlay.open { display: block; }
+        .cart-drawer {
+            position: fixed;
+            top: 0;
+            right: -420px;
+            width: 100%;
+            max-width: 400px;
+            height: 100vh;
+            background: white;
+            z-index: 1200;
+            transition: right 0.25s ease;
+            display: flex;
+            flex-direction: column;
+            box-shadow: -4px 0 20px rgba(0,0,0,0.15);
+        }
+        .cart-drawer.open { right: 0; }
+        .drawer-head {
+            background: var(--primary);
+            color: white;
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .drawer-head h3 { font-size: 17px; }
+        .drawer-head button { background: none; border: none; color: white; font-size: 20px; }
+        .drawer-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 14px;
+        }
+        .cart-item {
+            display: flex;
+            gap: 12px;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            align-items: center;
+        }
+        .cart-item img {
+            width: 62px;
+            height: 62px;
+            object-fit: cover;
+            border-radius: 6px;
+            background: #f5f5f5;
+        }
+        .cart-item-info { flex: 1; }
+        .cart-item-info h4 { font-size: 13.5px; margin-bottom: 4px; }
+        .cart-item-info p { color: var(--primary); font-weight: 700; font-size: 14px; }
+        .qty-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 6px;
+        }
+        .qty-btn {
+            width: 24px;
+            height: 24px;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+            background: #f9f9f9;
+            font-weight: 700;
+        }
+        .remove-btn {
+            background: none;
+            border: none;
+            color: #d32f2f;
+            font-size: 14px;
+            padding: 4px;
+        }
+        .drawer-foot {
+            padding: 16px 20px;
+            border-top: 1px solid #eee;
+            background: #fafafa;
+        }
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 17px;
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+        .checkout-btn {
+            width: 100%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 13px;
+            border-radius: 8px;
+            font-weight: 800;
+            font-size: 15px;
+        }
+        .checkout-btn:hover { background: var(--primary-dark); }
+
+        /* ================= PHOTO UPLOAD MODAL ================= */
+        .upload-panel {
+            background: white;
+            border-radius: 12px;
+            max-width: 600px;
+            width: 100%;
+            padding: 24px;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+        .upload-panel h3 { margin-bottom: 6px; font-size: 18px; }
+        .upload-panel p { font-size: 13px; color: #666; margin-bottom: 16px; }
+        .upload-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+            gap: 10px;
+        }
+        .upload-slot {
+            border: 2px dashed #ccc;
+            border-radius: 8px;
+            padding: 8px;
+            text-align: center;
+            font-size: 11px;
+            cursor: pointer;
+            background: #fafafa;
+            transition: 0.15s;
+        }
+        .upload-slot:hover { border-color: var(--primary); background: #fff8f6; }
+        .upload-slot img { width: 100%; height: 75px; object-fit: cover; border-radius: 4px; margin-bottom: 5px; }
+        .upload-slot span { display: block; font-weight: 600; color: #444; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        /* ================= TOAST ================= */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #222;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-size: 13.5px;
+            font-weight: 600;
+            z-index: 2000;
+            opacity: 0;
+            transition: opacity 0.2s;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+        .toast.show { opacity: 1; }
+
+        /* ================= RESPONSIVE ================= */
+        @media (max-width: 850px) {
+            .hero-container { grid-template-columns: 1fr; }
+            .sidebar { display: flex; overflow-x: auto; padding: 6px; gap: 4px; }
+            .sidebar h4 { display: none; }
+            .side-cat { border-left: none; border-bottom: 3px solid transparent; white-space: nowrap; padding: 8px 12px; }
+            .side-cat.active { border-left: none; border-bottom-color: var(--primary); }
+            .modal-box { grid-template-columns: 1fr; }
+            .hero-art { display: none; }
+            .hero-text { max-width: 100%; }
+        }
+        @media (max-width: 500px) {
+            .product-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 0 10px; }
+            .main-header { padding: 10px 12px; }
+            .logo { font-size: 19px; }
+            .card-buttons { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="top-bar">
+    <span><i class="fas fa-truck"></i> Free Delivery on orders over $50</span>
+    <span><i class="fas fa-shield-alt"></i> 100% Handmade Quality Guarantee</span>
+</div>
+
+<!-- MAIN HEADER -->
+<header class="main-header">
+    <a href="#" class="logo"><i class="fas fa-yarn"></i> HookYarn</a>
+    <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Search crochet dresses, cardigans, baby booties, blankets...">
+        <button onclick="applySearch()"><i class="fas fa-search"></i></button>
+    </div>
+    <div class="header-actions">
+        <button class="upload-btn" onclick="openUploadModal()">
+            <i class="fas fa-camera"></i> Add My Photos
+        </button>
+        <button class="cart-btn" onclick="openCart()">
+            <i class="fas fa-shopping-cart"></i> Cart <span class="cart-badge" id="cartCount">0</span>
+        </button>
+    </div>
+</header>
+
+<!-- HERO + SIDEBAR -->
+<div class="hero-container">
+    <aside class="sidebar" id="sidebar">
+        <h4>Categories</h4>
+        <div class="side-cat active" data-cat="all"><i class="fas fa-border-all"></i> All Products</div>
+        <div class="side-cat" data-cat="dresses"><i class="fas fa-tshirt"></i> Dresses & Cardigans</div>
+        <div class="side-cat" data-cat="baby"><i class="fas fa-baby"></i> Baby & Kids</div>
+        <div class="side-cat" data-cat="accessories"><i class="fas fa-hat-wizard"></i> Scarves & Gloves</div>
+        <div class="side-cat" data-cat="amigurumi"><i class="fas fa-bear"></i> Amigurumi Toys</div>
+        <div class="side-cat" data-cat="home"><i class="fas fa-home"></i> Home & Bookmarks</div>
+        <div class="side-cat" data-cat="blankets"><i class="fas fa-bed"></i> Blankets & Throws</div>
+    </aside>
+
+    <div class="hero-banner">
+        <div class="hero-text">
+            <span class="hero-tag">Handmade Collection</span>
+            <h2>Cozy Crochet Fashion & Plushies</h2>
+            <p>Up to 40% OFF on vintage floral cardigans, daisy dresses & baby booties.</p>
+            <button class="hero-cta" onclick="filterByCategory('dresses')">Shop Dresses & Cardigans</button>
+        </div>
+        <i class="fas fa-yarn hero-art"></i>
+    </div>
+</div>
+
+<!-- FLASH SALE -->
+<div class="flash-sale">
+    <div class="flash-inner">
+        <div class="flash-title"><i class="fas fa-bolt"></i> FLASH SALE</div>
+        <div class="timer-box">
+            Ends in:
+            <span class="timer-unit" id="hrs">04</span> :
+            <span class="timer-unit" id="mins">22</span> :
+            <span class="timer-box-sec timer-unit" id="secs">15</span>
+        </div>
+        <div style="font-size:13px; color:#666;">Limited handmade stock — order yours today!</div>
+    </div>
+</div>
+
+<!-- CATEGORY PILLS -->
+<div class="filter-bar">
+    <span class="filter-label">Filters:</span>
+    <button class="pill active" data-cat="all">All</button>
+    <button class="pill" data-cat="dresses">Dresses & Cardigans</button>
+    <button class="pill" data-cat="baby">Baby & Kids</button>
+    <button class="pill" data-cat="accessories">Scarves & Gloves</button>
+    <button class="pill" data-cat="amigurumi">Amigurumi</button>
+    <button class="pill" data-cat="home">Home & Bookmarks</button>
+    <button class="pill" data-cat="blankets">Blankets</button>
+</div>
+
+<div class="section-head">
+    <h3 id="gridHeading">Recommended For You</h3>
+    <span id="productCountLabel"></span>
+</div>
+
+<!-- PRODUCT GRID -->
+<main class="product-grid" id="productGrid"></main>
+
+<!-- QUICK VIEW MODAL -->
+<div class="modal-overlay" id="quickViewModal">
+    <div class="modal-box">
+        <button class="modal-close" onclick="closeQuickView()"><i class="fas fa-times"></i></button>
+        <div class="modal-img">
+            <img id="modalImg" src="" alt="">
+        </div>
+        <div class="modal-info">
+            <h2 id="modalName"></h2>
+            <div class="rating-row" style="font-size:13px; margin-bottom:8px;">
+                <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i>
+                <span id="modalSold">1,200+ sold</span>
+            </div>
+            <div class="modal-price" id="modalPrice"></div>
+            <p class="modal-desc" id="modalDesc"></p>
+            <div class="modal-actions">
+                <button class="btn-cart" style="padding:11px; font-size:14px;" onclick="addFromModalToCart()">
+                    <i class="fas fa-cart-plus"></i> Add to Cart
+                </button>
+                <button class="btn-buy" style="padding:11px; font-size:14px;" onclick="buyFromModal()">
+                    <i class="fas fa-bolt"></i> Order Now
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- PHOTO UPLOAD MODAL -->
+<div class="modal-overlay" id="uploadModal">
+    <div class="upload-panel">
+        <h3><i class="fas fa-camera" style="color:var(--primary);"></i> Attach Your Pinterest Photos</h3>
+        <p>Tap any product below and choose the matching crochet photo from your phone/gallery. It will immediately appear on your store!</p>
+        <div class="upload-grid" id="uploadGrid"></div>
+        <button class="checkout-btn" style="margin-top:16px;" onclick="closeUploadModal()">Done</button>
+    </div>
+</div>
+
+<!-- CART DRAWER -->
+<div class="drawer-overlay" id="drawerOverlay" onclick="closeCart()"></div>
+<aside class="cart-drawer" id="cartDrawer">
+    <div class="drawer-head">
+        <h3><i class="fas fa-shopping-bag"></i> Shopping Cart</h3>
+        <button onclick="closeCart()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="drawer-body" id="cartBody"></div>
+    <div class="drawer-foot">
+        <div class="total-row">
+            <span>Subtotal</span>
+            <span id="cartTotal">$0.00</span>
+        </div>
+        <button class="checkout-btn" onclick="checkout()">Proceed to Checkout</button>
+    </div>
+</aside>
+
+<div class="toast" id="toast"></div>
+
+<script>
+    // =========================================================================
+    // 1. PRODUCT DATABASE (All 14 Pinterest Screenshot Items + 60 Store Items)
+    // =========================================================================
+    const products = [
+        // ===== YOUR 14 PINTEREST SCREENSHOT ITEMS =====
+        { id: 101, name: "Burgundy Daisy Crochet Dress", price: 120.00, oldPrice: 165.00, category: "dresses", rating: 4.9, sold: 1420, hot: true, desc: "Hand-crocheted burgundy maxi dress with cream 3D daisy squares. Perfect for autumn & winter." },
+        { id: 102, name: "Cream & Burgundy Floral Crochet Dress", price: 135.00, oldPrice: 190.00, category: "dresses", rating: 4.8, sold: 980, hot: true, desc: "Fairytale-style long sleeve crochet dress with maroon flower motifs and matching mini bag." },
+        { id: 103, name: "Burgundy Tie-Front Cardigan", price: 68.00, oldPrice: 89.00, category: "dresses", rating: 4.9, sold: 2100, hot: true, desc: "Soft chunky knit burgundy cardigan with cream scalloped trim and front ribbon tie." },
+        { id: 104, name: "Cream 3D Flower Cardigan", price: 72.50, oldPrice: 95.00, category: "dresses", rating: 4.8, sold: 1750, hot: false, desc: "Cream cardigan decorated with hand-crocheted pink and white 3D flowers and pearl buttons." },
+        { id: 105, name: "Pink Daisy Tassel Scarf", price: 34.99, oldPrice: 45.00, category: "accessories", rating: 4.9, sold: 860, hot: true, desc: "Romantic dusty pink crochet scarf with daisy flower tassels and delicate openwork." },
+        { id: 106, name: "Cat Paw Fingerless Gloves", price: 22.00, oldPrice: 29.00, category: "accessories", rating: 4.8, sold: 1300, hot: false, desc: "Cozy cream fingerless gloves with burgundy cat paw pads. Soft, warm, and adorable." },
+        { id: 107, name: "Bear Ears Baby Booties", price: 18.99, oldPrice: 25.00, category: "baby", rating: 4.9, sold: 640, hot: false, desc: "Beige crochet baby booties with cute bear ears and checkered bow." },
+        { id: 108, name: "White Floral Baby Booties", price: 19.50, oldPrice: 26.00, category: "baby", rating: 4.9, sold: 720, hot: true, desc: "Soft white baby shoes with embroidered pink flowers and satin ribbon ties." },
+        { id: 109, name: "Burgundy Ruffle Baby Booties", price: 16.50, oldPrice: 22.00, category: "baby", rating: 4.7, sold: 510, hot: false, desc: "Deep burgundy baby Mary-Jane booties with white ruffle flower trim." },
+        { id: 110, name: "Mustard Flower Baby Set", price: 45.00, oldPrice: 59.00, category: "baby", rating: 4.9, sold: 430, hot: true, desc: "3-piece baby outfit: mustard crochet dress, matching bonnet, and booties with white flower." },
+        { id: 111, name: "Daisy Tassel Bookmark", price: 9.50, oldPrice: 14.00, category: "home", rating: 4.8, sold: 1120, hot: false, desc: "Handmade crochet book marker with white daisies, green leaves, and soft tassel." },
+        { id: 112, name: "Pastel Heart Bookmark", price: 9.50, oldPrice: 14.00, category: "home", rating: 4.8, sold: 890, hot: false, desc: "Cute pastel heart crochet bookmark with gold and green tassels. Great gift for readers." },
+        { id: 113, name: "Vintage Granny Square Blanket", price: 89.50, oldPrice: 115.00, category: "blankets", rating: 4.9, sold: 610, hot: true, desc: "Burgundy, cream, and sage green floral granny square throw blanket." },
+        { id: 114, name: "Green Bow Hair Clip", price: 8.99, oldPrice: 12.00, category: "accessories", rating: 4.7, sold: 540, hot: false, desc: "Sweet olive green crochet bow hair tie with trailing ribbon tails." },
+
+        // ===== AMIGURUMI TOYS =====
+        { id: 1, name: "Camel Amigurumi Plush", price: 24.99, oldPrice: 34.00, category: "amigurumi", rating: 4.8, sold: 420, hot: false, desc: "Soft handmade camel stuffed toy." },
+        { id: 2, name: "African Flowers Cat Plush", price: 28.50, oldPrice: 38.00, category: "amigurumi", rating: 4.9, sold: 380, hot: true, desc: "Colorful African flower motif crochet cat." },
+        { id: 3, name: "Heidi the Bunny Plush", price: 22.00, oldPrice: 30.00, category: "amigurumi", rating: 4.9, sold: 950, hot: true, desc: "Adorable floppy-eared bunny with dress." },
+        { id: 4, name: "Baby Elephant Amigurumi", price: 26.99, oldPrice: 35.00, category: "amigurumi", rating: 4.8, sold: 610, hot: false, desc: "Gentle pastel elephant plushie." },
+        { id: 5, name: "Mini Giraffe Toy", price: 21.50, oldPrice: 28.00, category: "amigurumi", rating: 4.7, sold: 330, hot: false, desc: "Tall spotted giraffe amigurumi." },
+        { id: 6, name: "Penguin Plushie", price: 19.99, oldPrice: 26.00, category: "amigurumi", rating: 4.8, sold: 540, hot: false, desc: "Chubby winter penguin with scarf." },
+        { id: 7, name: "Lion Cub Amigurumi", price: 25.00, oldPrice: 32.00, category: "amigurumi", rating: 4.9, sold: 470, hot: false, desc: "Fluffy mane lion baby toy." },
+        { id: 8, name: "Monkey Toy Plush", price: 23.50, oldPrice: 30.00, category: "amigurumi", rating: 4.7, sold: 290, hot: false, desc: "Playful long-armed monkey." },
+        { id: 9, name: "Polar Bear Plush", price: 27.00, oldPrice: 36.00, category: "amigurumi", rating: 4.8, sold: 410, hot: false, desc: "Snowy white cuddly polar bear." },
+        { id: 10, name: "Little Crocodile Toy", price: 24.50, oldPrice: 32.00, category: "amigurumi", rating: 4.7, sold: 260, hot: false, desc: "Green bumpy crocodile amigurumi." },
+        { id: 11, name: "Lucky Pig Amigurumi", price: 18.99, oldPrice: 25.00, category: "amigurumi", rating: 4.8, sold: 600, hot: false, desc: "Pink piggy with curly tail." },
+        { id: 12, name: "Strawberry Mouse", price: 20.50, oldPrice: 27.00, category: "amigurumi", rating: 4.9, sold: 520, hot: false, desc: "Tiny mouse holding a strawberry." },
+        { id: 13, name: "Izzy the Hedgehog", price: 23.00, oldPrice: 30.00, category: "amigurumi", rating: 4.8, sold: 340, hot: false, desc: "Textured spiky hedgehog plush." },
+        { id: 14, name: "Hatching Frog Plush", price: 19.50, oldPrice: 26.00, category: "amigurumi", rating: 4.8, sold: 480, hot: false, desc: "Cute frog popping out of eggshell." },
+        { id: 15, name: "Mini Ghost Plush", price: 16.99, oldPrice: 22.00, category: "amigurumi", rating: 4.7, sold: 390, hot: false, desc: "Spooky cute white ghost doll." },
+
+        // ===== HOME DECOR =====
+        { id: 16, name: "Cottage Rose Wall Hanging", price: 42.00, oldPrice: 55.00, category: "home", rating: 4.9, sold: 210, hot: false, desc: "Pink floral wall decor for bedrooms." },
+        { id: 17, name: "Fall Pumpkin Trio Decor", price: 34.50, oldPrice: 45.00, category: "home", rating: 4.8, sold: 310, hot: false, desc: "Set of 3 autumn crochet pumpkins." },
+        { id: 18, name: "Potted Sunflower Decor", price: 29.99, oldPrice: 39.00, category: "home", rating: 4.8, sold: 270, hot: false, desc: "Everlasting crochet sunflower in pot." },
+        { id: 19, name: "Poppy Wreath", price: 38.00, oldPrice: 49.00, category: "home", rating: 4.9, sold: 180, hot: false, desc: "Red poppy door wreath." },
+        { id: 20, name: "Butterfly Wall Hanging", price: 31.50, oldPrice: 42.00, category: "home", rating: 4.7, sold: 220, hot: false, desc: "Pastel butterflies hanging mobile." },
+        { id: 21, name: "Cactus Wall Decoration", price: 27.99, oldPrice: 36.00, category: "home", rating: 4.8, sold: 250, hot: false, desc: "Boho cactus trio wall art." },
+        { id: 22, name: "Chicken Wall Hanger", price: 24.50, oldPrice: 32.00, category: "home", rating: 4.7, sold: 190, hot: false, desc: "Rustic kitchen chicken decor." },
+        { id: 23, name: "Bee Table Decoration", price: 22.00, oldPrice: 29.00, category: "home", rating: 4.8, sold: 310, hot: false, desc: "Cute bumblebee shelf ornament." },
+        { id: 24, name: "Easter Basket with Heart", price: 36.00, oldPrice: 46.00, category: "home", rating: 4.9, sold: 160, hot: false, desc: "Pastel spring crochet basket." },
+        { id: 25, name: "Flower Tealight Holder", price: 18.50, oldPrice: 24.00, category: "home", rating: 4.7, sold: 280, hot: false, desc: "Lace flower candle cover." },
+
+        // ===== ACCESSORIES & BAGS =====
+        { id: 28, name: "Chunky Chenille Scarf", price: 32.00, oldPrice: 42.00, category: "accessories", rating: 4.9, sold: 740, hot: true, desc: "Ultra-soft thick winter scarf." },
+        { id: 29, name: "Infinity Cowl Neck Warmer", price: 28.50, oldPrice: 36.00, category: "accessories", rating: 4.8, sold: 520, hot: false, desc: "Circle loop neck scarf." },
+        { id: 30, name: "Cosmic Beanie Hat", price: 24.00, oldPrice: 31.00, category: "accessories", rating: 4.8, sold: 650, hot: false, desc: "Starry night knit cap." },
+        { id: 31, name: "Pastel Bucket Hat", price: 21.50, oldPrice: 28.00, category: "accessories", rating: 4.7, sold: 810, hot: false, desc: "Trendy summer crochet bucket hat." },
+        { id: 32, name: "Easy Breezy Sun Hat", price: 26.00, oldPrice: 34.00, category: "accessories", rating: 4.9, sold: 620, hot: false, desc: "Wide brim beach sun hat." },
+        { id: 33, name: "French Beret Hat", price: 22.50, oldPrice: 29.00, category: "accessories", rating: 4.8, sold: 490, hot: false, desc: "Classic Parisian style beret." },
+        { id: 34, name: "Cozy Ear Warmers", price: 15.99, oldPrice: 21.00, category: "accessories", rating: 4.7, sold: 430, hot: false, desc: "Twist knit headband." },
+        { id: 35, name: "Spiked Triangle Shawl", price: 48.00, oldPrice: 62.00, category: "accessories", rating: 4.9, sold: 310, hot: false, desc: "Boho wrap shawl with fringe." },
+        { id: 37, name: "Crochet Book Sleeve", price: 20.00, oldPrice: 26.00, category: "accessories", rating: 4.8, sold: 570, hot: false, desc: "Padded protective book pouch." },
+        { id: 38, name: "Phone Case Cover", price: 16.50, oldPrice: 22.00, category: "accessories", rating: 4.7, sold: 380, hot: false, desc: "Soft crochet phone sleeve." },
+        { id: 41, name: "Granny Square Tote Bag", price: 39.90, oldPrice: 52.00, category: "accessories", rating: 4.9, sold: 1150, hot: true, desc: "Vibrant retro shoulder bag." },
+        { id: 42, name: "Crossbody Messenger Bag", price: 52.00, oldPrice: 68.00, category: "accessories", rating: 4.8, sold: 490, hot: false, desc: "Handmade sling bag with strap." },
+        { id: 43, name: "Heart Keychain Charm", price: 8.99, oldPrice: 12.00, category: "accessories", rating: 4.8, sold: 920, hot: false, desc: "Cute bag charm keyring." },
+        { id: 44, name: "Strawberry Keychain", price: 9.50, oldPrice: 13.00, category: "accessories", rating: 4.9, sold: 870, hot: false, desc: "Red berry keyring with green leaves." },
+        { id: 46, name: "Daisy Flower Keychain", price: 8.50, oldPrice: 12.00, category: "accessories", rating: 4.8, sold: 780, hot: false, desc: "White petal keyring charm." },
+        { id: 48, name: "Mushroom Keychain", price: 9.50, oldPrice: 13.00, category: "accessories", rating: 4.9, sold: 830, hot: false, desc: "Red spotted toadstool charm." },
+        { id: 49, name: "Striped Bee Keychain", price: 7.50, oldPrice: 10.00, category: "accessories", rating: 4.7, sold: 640, hot: false, desc: "Yellow and black bumblebee keyring." },
+        { id: 52, name: "Mini Bouquet Keychain", price: 12.50, oldPrice: 17.00, category: "accessories", rating: 4.9, sold: 710, hot: false, desc: "Tiny flower bouquet bag charm." },
+
+        // ===== BLANKETS & THROWS =====
+        { id: 53, name: "Crochet Baby Blanket", price: 55.00, oldPrice: 72.00, category: "blankets", rating: 4.9, sold: 480, hot: false, desc: "Soft pastel newborn swaddle blanket." },
+        { id: 55, name: "Chunky Throw Blanket", price: 79.00, oldPrice: 105.00, category: "blankets", rating: 4.9, sold: 630, hot: true, desc: "Thick cozy sofa throw blanket." },
+        { id: 56, name: "Dream Blanket 1.0", price: 95.00, oldPrice: 125.00, category: "blankets", rating: 4.9, sold: 510, hot: false, desc: "Intricate mandala square blanket." },
+        { id: 57, name: "Winter Blues Blanket", price: 110.00, oldPrice: 140.00, category: "blankets", rating: 4.8, sold: 290, hot: false, desc: "Blue and white frosty pattern throw." },
+        { id: 58, name: "Flower Field Blanket", price: 125.00, oldPrice: 165.00, category: "blankets", rating: 4.9, sold: 370, hot: true, desc: "3D floral garden crochet blanket." },
+        { id: 59, name: "Gingham Afghan Blanket", price: 85.00, oldPrice: 110.00, category: "blankets", rating: 4.8, sold: 340, hot: false, desc: "Classic checkered picnic throw." },
+        { id: 60, name: "Tartan Baby Blanket", price: 62.00, oldPrice: 80.00, category: "blankets", rating: 4.8, sold: 410, hot: false, desc: "Warm plaid infant pram blanket." },
+        { id: 61, name: "Poppy Square Blanket", price: 92.00, oldPrice: 120.00, category: "blankets", rating: 4.9, sold: 260, hot: false, desc: "Red poppy motif decorative throw." }
+    ];
+
+    // =========================================================================
+    // 2. STATE & DOM REFERENCES
+    // =========================================================================
+    let cart = []; // { id, qty }
+    let activeCategory = 'all';
+    let searchQuery = '';
+    let currentModalProduct = null;
+
+    const productGrid = document.getElementById('productGrid');
+    const uploadGrid = document.getElementById('uploadGrid');
+    const cartBody = document.getElementById('cartBody');
+    const cartCountEl = document.getElementById('cartCount');
+    const cartTotalEl = document.getElementById('cartTotal');
+    const gridHeading = document.getElementById('gridHeading');
+    const productCountLabel = document.getElementById('productCountLabel');
+
+    // Helper: get image URL (uses uploaded localStorage data URL if user added one)
+    function getProductImage(product) {
+        const saved = localStorage.getItem('crochet_img_' + product.id);
+        if (saved) return saved;
+        // High quality themed placeholder with product title
+        const colors = ['f3ede7/8b6f5c', 'fff3e0/e65100', 'fce4ec/ad1457', 'e8f5e9/2e7d32', 'ede7f6/4527a0'];
+        const c = colors[product.id % colors.length];
+        return `https://placehold.co/400x400/${c}?text=${encodeURIComponent(product.name)}`;
+    }
+
+    // =========================================================================
+    // 3. RENDER PRODUCTS
+    // =========================================================================
+    function renderProducts() {
+        let list = [...products];
+
+        if (activeCategory !== 'all') {
+            list = list.filter(p => p.category === activeCategory);
+        }
+        if (searchQuery.trim() !== '') {
+            const q = searchQuery.toLowerCase();
+            list = list.filter(p => p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q));
+        }
+
+        // Update labels
+        productCountLabel.textContent = `${list.length} items found`;
+        gridHeading.textContent = activeCategory === 'all' ? 'Recommended For You' : activeCategory.toUpperCase() + ' Collection';
+
+        productGrid.innerHTML = '';
+
+        if (list.length === 0) {
+            productGrid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:50px; color:#777;">No crochet products match your search. 🧶</div>`;
+            return;
+        }
+
+        list.forEach(p => {
+            const discount = Math.round(((p.oldPrice - p.price) / p.oldPrice) * 100);
+            const card = document.createElement('div');
+            card.className = 'product-card';
+            card.innerHTML = `
+                <span class="badge-discount">-${discount}%</span>
+                ${p.hot ? '<span class="badge-hot">Hot</span>' : ''}
+                <div class="card-img-wrap" onclick="openQuickView(${p.id})">
+                    <img src="${getProductImage(p)}" alt="${p.name}" loading="lazy">
+                </div>
+                <div class="card-body">
+                    <div class="card-title" onclick="openQuickView(${p.id})">${p.name}</div>
+                    <div class="price-row">
+                        <span class="price-now">$${p.price.toFixed(2)}</span>
+                        <span class="price-old">$${p.oldPrice.toFixed(2)}</span>
+                    </div>
+                    <div class="rating-row">
+                        <i class="fas fa-star"></i> ${p.rating} <span>(${p.sold} sold)</span>
+                    </div>
+                    <div class="card-buttons">
+                        <button class="btn-cart" onclick="addToCart(${p.id})">
+                            <i class="fas fa-cart-plus"></i> Add
+                        </button>
+                        <button class="btn-buy" onclick="orderNow(${p.id})">
+                            <i class="fas fa-bolt"></i> Order
+                        </button>
+                    </div>
+                    <button class="btn-more-link" onclick="moreLikeThis('${p.category}', '${p.name.replace(/'/g, "")}')">
+                        <i class="fas fa-search-plus"></i> More like this
+                    </button>
+                </div>
+            `;
+            productGrid.appendChild(card);
+        });
+    }
+
+    // =========================================================================
+    // 4. FILTER, SEARCH & "MORE LIKE THIS"
+    // =========================================================================
+    function filterByCategory(cat) {
+        activeCategory = cat;
+        document.querySelectorAll('.pill').forEach(b => {
+            b.classList.toggle('active', b.dataset.cat === cat);
+        });
+        document.querySelectorAll('.side-cat').forEach(b => {
+            b.classList.toggle('active', b.dataset.cat === cat);
+        });
+        renderProducts();
+        window.scrollTo({ top: 280, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('.pill').forEach(btn => {
+        btn.addEventListener('click', () => filterByCategory(btn.dataset.cat));
+    });
+    document.querySelectorAll('.side-cat').forEach(btn => {
+        btn.addEventListener('click', () => filterByCategory(btn.dataset.cat));
+    });
+
+    function applySearch() {
+        searchQuery = document.getElementById('searchInput').value;
+        activeCategory = 'all';
+        document.querySelectorAll('.pill, .side-cat').forEach(b => {
+            b.classList.toggle('active', b.dataset.cat === 'all');
+        });
+        renderProducts();
+    }
+    document.getElementById('searchInput').addEventListener('keyup', e => {
+        if (e.key === 'Enter') applySearch();
+    });
+
+    function moreLikeThis(category, currentName) {
+        showToast(`🔍 Showing more ${category} items like "${currentName}"`);
+        filterByCategory(category);
+    }
+
+    // =========================================================================
+    // 5. QUICK VIEW MODAL
+    // =========================================================================
+    function openQuickView(id) {
+        const p = products.find(x => x.id === id);
+        if (!p) return;
+        currentModalProduct = p;
+        document.getElementById('modalImg').src = getProductImage(p);
+        document.getElementById('modalName').textContent = p.name;
+        document.getElementById('modalPrice').textContent = `$${p.price.toFixed(2)}  (was $${p.oldPrice.toFixed(2)})`;
+        document.getElementById('modalDesc').textContent = p.desc + ` Handmade with premium soft yarn. Rated ${p.rating}/5 by ${p.sold}+ happy customers.`;
+        document.getElementById('modalSold').textContent = `${p.sold}+ sold`;
+        document.getElementById('quickViewModal').classList.add('open');
+    }
+    function closeQuickView() {
+        document.getElementById('quickViewModal').classList.remove('open');
+    }
+    function addFromModalToCart() {
+        if (currentModalProduct) {
+            addToCart(currentModalProduct.id);
+            closeQuickView();
+        }
+    }
+    function buyFromModal() {
+        if (currentModalProduct) {
+            orderNow(currentModalProduct.id);
+            closeQuickView();
+        }
+    }
+
+    // =========================================================================
+    // 6. CART SYSTEM
+    // =========================================================================
+    function addToCart(id) {
+        const existing = cart.find(item => item.id === id);
+        if (existing) existing.qty += 1;
+        else cart.push({ id, qty: 1 });
+
+        const p = products.find(x => x.id === id);
+        showToast(`🛒 "${p.name}" added to cart`);
+        updateCartUI();
+    }
+
+    function orderNow(id) {
+        const p = products.find(x => x.id === id);
+        if (!p) return;
+        cart.push({ id, qty: 1 });
+        updateCartUI();
+        openCart();
+        showToast(`⚡ "${p.name}" ready for instant checkout!`);
+    }
+
+    function changeQty(id, delta) {
+        const item = cart.find(i => i.id === id);
+        if (!item) return;
+        item.qty += delta;
+        if (item.qty <= 0) cart = cart.filter(i => i.id !== id);
+        updateCartUI();
+    }
+
+    function removeFromCart(id) {
+        cart = cart.filter(i => i.id !== id);
+        updateCartUI();
+    }
+
+    function updateCartUI() {
+        const totalCount = cart.reduce((sum, i) => sum + i.qty, 0);
+        cartCountEl.textContent = totalCount;
+
+        if (cart.length === 0) {
+            cartBody.innerHTML = `<div style="text-align:center; padding:40px 10px; color:#888;">
+                <i class="fas fa-shopping-basket" style="font-size:36px; margin-bottom:10px; color:#ddd;"></i>
+                <p>Your cart is empty.</p>
+            </div>`;
+            cartTotalEl.textContent = '$0.00';
+            return;
+        }
+
+        let total = 0;
+        cartBody.innerHTML = '';
+        cart.forEach(item => {
+            const p = products.find(x => x.id === item.id);
+            if (!p) return;
+            total += p.price * item.qty;
+            const div = document.createElement('div');
+            div.className = 'cart-item';
+            div.innerHTML = `
+                <img src="${getProductImage(p)}" alt="">
+                <div class="cart-item-info">
+                    <h4>${p.name}</h4>
+                    <p>$${p.price.toFixed(2)}</p>
+                    <div class="qty-controls">
+                        <button class="qty-btn" onclick="changeQty(${p.id}, -1)">-</button>
+                        <span style="font-size:13px; font-weight:700;">${item.qty}</span>
+                        <button class="qty-btn" onclick="changeQty(${p.id}, 1)">+</button>
+                    </div>
+                </div>
+                <button class="remove-btn" onclick="removeFromCart(${p.id})"><i class="fas fa-trash"></i></button>
+            `;
+            cartBody.appendChild(div);
+        });
+        cartTotalEl.textContent = `$${total.toFixed(2)}`;
+    }
+
+    function openCart() {
+        document.getElementById('cartDrawer').classList.add('open');
+        document.getElementById('drawerOverlay').classList.add('open');
+    }
+    function closeCart() {
+        document.getElementById('cartDrawer').classList.remove('open');
+        document.getElementById('drawerOverlay').classList.remove('open');
+    }
+    function checkout() {
+        if (cart.length === 0) {
+            showToast('🛒 Your cart is empty!');
+            return;
+        }
+        showToast('✅ Order placed successfully! (Sample Checkout)');
+        cart = [];
+        updateCartUI();
+        closeCart();
+    }
+
+    // =========================================================================
+    // 7. PHOTO UPLOAD MANAGER (Attach YOUR 14 Pinterest Screenshots)
+    // =========================================================================
+    const highlightedIds = [101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114];
+
+    function openUploadModal() {
+        uploadGrid.innerHTML = '';
+        highlightedIds.forEach(id => {
+            const p = products.find(x => x.id === id);
+            if (!p) return;
+
+            const slot = document.createElement('div');
+            slot.className = 'upload-slot';
+            slot.innerHTML = `
+                <img src="${getProductImage(p)}" id="slot-img-${id}">
+                <span>${p.name}</span>
+                <input type="file" accept="image/*" style="display:none" id="file-${id}" onchange="handlePhotoUpload(event, ${id})">
+            `;
+            slot.addEventListener('click', () => document.getElementById('file-' + id).click());
+            uploadGrid.appendChild(slot);
+        });
+        document.getElementById('uploadModal').classList.add('open');
+    }
+
+    function closeUploadModal() {
+        document.getElementById('uploadModal').classList.remove('open');
+        renderProducts();
+    }
+
+    function handlePhotoUpload(event, productId) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            localStorage.setItem('crochet_img_' + productId, e.target.result);
+            const preview = document.getElementById('slot-img-' + productId);
+            if (preview) preview.src = e.target.result;
+            showToast('📸 Photo updated on store!');
+        };
+        reader.readAsDataURL(file);
+    }
+
+    // =========================================================================
+    // 8. FLASH SALE COUNTDOWN & TOAST
+    // =========================================================================
+    let totalSeconds = 4 * 3600 + 22 * 60 + 15;
+    setInterval(() => {
+        if (totalSeconds <= 0) totalSeconds = 6 * 3600;
+        totalSeconds--;
+        const h = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
+        const m = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
+        const s = String(totalSeconds % 60).padStart(2, '0');
+        document.getElementById('hrs').textContent = h;
+        document.getElementById('mins').textContent = m;
+        document.getElementById('secs').textContent = s;
+    }, 1000);
+
+    let toastTimer;
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+    }
+
+    // INITIAL RENDER
+    renderProducts();
+    updateCartUI();
+</script>
+</body>
+</html> 
